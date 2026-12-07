@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { BOARD_ORDER, ITEM_KIND, ITEM_STATUS, KIND_ORDER, POSTPONEMENT_META, RELEASE_HEALTH_META, RELEASE_STAGE, RELEASE_TYPE_META } from '#shared/domain/labels'
+import { BOARD_ORDER, ITEM_KIND, ITEM_STATUS, KIND_ORDER, LAUNCH_STATUS_META, POSTPONEMENT_META, RELEASE_HEALTH_META, RELEASE_STAGE, RELEASE_TYPE_META, REVERTED_META, TIER_META } from '#shared/domain/labels'
 import { MARKER_KEYS, MARKER_META } from '#shared/domain/markers'
 import { PRODUCTS, PRODUCT_META } from '#shared/domain/products'
 import { itemProgress } from '#shared/domain/progress'
-import { RELEASE_HEALTH, RELEASE_STAGES, RELEASE_TYPES } from '#shared/domain/vocabulary'
+import { LAUNCH_STATUSES, LAUNCH_TIERS, RELEASE_HEALTH, RELEASE_STAGES, RELEASE_TYPES } from '#shared/domain/vocabulary'
 
 useSeoMeta({ title: 'Como ler o painel · ENSPACE Releases' })
 
@@ -46,6 +46,81 @@ const progressStatuses = statuses.filter(s => s !== 'postponed')
           <p class="text-sm text-muted">
             Um item do Word Plugin ou do Beni App aparece nas 2 releases: na do ENSPACE, com o selo do produto, e na versão do produto que sai com ela. Por exemplo, a correção do chat do plugin está na release 3.1 e no Word Plugin 1.1.0.
           </p>
+        </UPageCard>
+
+        <UPageCard
+          title="Versões"
+          description="Desde dezembro de 2026, cada versão do ENSPACE sobe quando fica pronta, em qualquer dia. O calendário mostra cada versão na data em que entrou no ar, com o destaque do tipo."
+          variant="subtle"
+        >
+          <dl class="flex flex-col gap-3">
+            <div class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-4">
+              <dt>
+                <UBadge
+                  label="O que mudou para o cliente"
+                  icon="i-lucide-message-square-text"
+                  color="neutral"
+                  variant="outline"
+                />
+              </dt>
+              <dd class="text-sm text-muted">
+                Texto escrito e revisado por Produtos, em linguagem do cliente. Aparece na página da versão quando está pronto.
+              </dd>
+            </div>
+            <div class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-4">
+              <dt>
+                <UBadge
+                  :label="REVERTED_META.label"
+                  :icon="REVERTED_META.icon"
+                  :color="REVERTED_META.color"
+                  variant="subtle"
+                />
+              </dt>
+              <dd class="text-sm text-muted">
+                {{ REVERTED_META.description }}
+              </dd>
+            </div>
+          </dl>
+        </UPageCard>
+
+        <UPageCard
+          title="Lançamentos do mês"
+          description="Todo mês, Produtos escreve o texto de novidades das versões minor e major e o envia ao Marketing e a Projetos até a última terça-feira. Patch não entra: só traz correção."
+          variant="subtle"
+        >
+          <dl class="flex flex-col gap-3">
+            <div v-for="s in LAUNCH_STATUSES" :key="s" class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-4">
+              <dt>
+                <UBadge
+                  :label="LAUNCH_STATUS_META[s].label"
+                  :icon="LAUNCH_STATUS_META[s].icon"
+                  :color="LAUNCH_STATUS_META[s].color"
+                  variant="subtle"
+                />
+              </dt>
+              <dd class="text-sm text-muted">
+                {{ LAUNCH_STATUS_META[s].description }}
+              </dd>
+            </div>
+          </dl>
+          <p class="text-sm text-muted">
+            Nível de lançamento de cada item, definido por Produtos:
+          </p>
+          <dl class="flex flex-col gap-3">
+            <div v-for="t in LAUNCH_TIERS" :key="t" class="grid gap-1 sm:grid-cols-[13rem_1fr] sm:gap-4">
+              <dt>
+                <UBadge
+                  :label="TIER_META[t].label"
+                  :icon="TIER_META[t].icon"
+                  :color="TIER_META[t].color"
+                  variant="soft"
+                />
+              </dt>
+              <dd class="text-sm text-muted">
+                {{ TIER_META[t].description }}
+              </dd>
+            </div>
+          </dl>
         </UPageCard>
 
         <UPageCard

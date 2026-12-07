@@ -47,6 +47,11 @@ const links = computed(() => [
     icon: 'i-lucide-calendar-days',
     to: '/calendario',
     onSelect: close
+  }, {
+    label: 'Lançamentos do mês',
+    icon: 'i-lucide-megaphone',
+    to: '/lancamentos',
+    onSelect: close
   }, ...releaseLinks.value],
   [{
     label: 'Como ler o painel',
@@ -76,7 +81,10 @@ const searchGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() => [
 }, {
   id: 'pages',
   label: 'Páginas',
-  items: [{ label: 'Calendário de releases', icon: 'i-lucide-calendar-days', to: '/calendario' }]
+  items: [
+    { label: 'Calendário de releases', icon: 'i-lucide-calendar-days', to: '/calendario' },
+    { label: 'Lançamentos do mês', icon: 'i-lucide-megaphone', to: '/lancamentos' }
+  ]
 }, {
   id: 'items',
   label: 'Itens',

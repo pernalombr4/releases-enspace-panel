@@ -84,15 +84,17 @@ describe('listAll', () => {
 })
 
 describe('readWorkspace', () => {
-  it('lê as três categorias com as definições de campo', async () => {
+  it('lê as quatro categorias com as definições de campo', async () => {
     const categories: Record<string, ReturnType<typeof fakeCategory>> = {
-      [CATEGORY_SLUGS.releases]: fakeCategory([item(1, ref('REL', 1), { versao: '3.1.0' })], { fields: [plainField('versao')] }),
+      [CATEGORY_SLUGS.versions]: fakeCategory([item(1, ref('REL', 1), { versao: '3.1.0' })], { fields: [plainField('versao')] }),
+      [CATEGORY_SLUGS.launches]: fakeCategory([item(2, ref('LAN', 2), { mes: '2026-12-01' })]),
       [CATEGORY_SLUGS.demands]: fakeCategory(many(120)),
       [CATEGORY_SLUGS.requests]: fakeCategory([])
     }
     const snapshot = await readWorkspace({ category: slug => categories[slug]!.reader })
-    expect(snapshot.releases.items).toHaveLength(1)
-    expect(snapshot.releases.fields.map(f => f.refId)).toEqual(['versao'])
+    expect(snapshot.versions.items).toHaveLength(1)
+    expect(snapshot.versions.fields.map(f => f.refId)).toEqual(['versao'])
+    expect(snapshot.launches.items).toHaveLength(1)
     expect(snapshot.demands.items).toHaveLength(120)
     expect(snapshot.requests).toEqual({ items: [], fields: [] })
   })

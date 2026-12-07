@@ -13,7 +13,9 @@ export const ENSPACE_DEFAULTS = {
 
 /** Slugs das categorias lidas no workspace (dados do Enspace, por isso em português). */
 export const CATEGORY_SLUGS = {
-  releases: 'releases_deploys',
+  /** Versões (antes "Releases & Deploys"; o slug ficou). */
+  versions: 'releases_deploys',
+  launches: 'lancamentos_mes',
   demands: 'demandas',
   requests: 'chamados'
 } as const
@@ -115,7 +117,7 @@ export async function listAll(reader: CategoryReader, slug: string, pageSize = P
   return items
 }
 
-/** Lê as três categorias e as definições de campo, uma chamada de cada vez. */
+/** Lê as quatro categorias e as definições de campo, uma chamada de cada vez. */
 export async function readWorkspace(reader: WorkspaceReader): Promise<EnspaceSnapshot> {
   const read = async (slug: string) => {
     const category = reader.category(slug)
@@ -124,7 +126,8 @@ export async function readWorkspace(reader: WorkspaceReader): Promise<EnspaceSna
     return { items, fields: Array.isArray(fields) ? fields : [] }
   }
   return {
-    releases: await read(CATEGORY_SLUGS.releases),
+    versions: await read(CATEGORY_SLUGS.versions),
+    launches: await read(CATEGORY_SLUGS.launches),
     demands: await read(CATEGORY_SLUGS.demands),
     requests: await read(CATEGORY_SLUGS.requests)
   }

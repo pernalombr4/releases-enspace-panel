@@ -22,4 +22,13 @@ describe('checkReleasesFile', () => {
     expect(checkReleasesFile({ releases: [{ version: '3.1' }, { version: '3.1' }] })).toEqual({ success: false, error: 'versões repetidas: 3.1' })
     expect(checkReleasesFile({ releases: [{ version: '3.1', items: [item('A'), item('A')] }] })).toEqual({ success: false, error: 'IDs repetidos na release 3.1: A' })
   })
+
+  it('lê os lançamentos do mês e recusa mês repetido ou fora do formato', () => {
+    const launch = { month: '2026-12', textStatus: 'Texto enviado às áreas', textDeadline: '2026-12-29' }
+    const result = checkReleasesFile({ releases: [], launches: [launch] })
+    expect(result.success && result.data.launches).toEqual([{ month: '2026-12', textStatus: 'sent', textDeadline: '2026-12-29', highlights: [] }])
+    expect(checkReleasesFile({ releases: [] })).toMatchObject({ success: true, data: { launches: [] } })
+    expect(checkReleasesFile({ releases: [], launches: [launch, launch] })).toEqual({ success: false, error: 'lançamentos do mês repetidos: 2026-12' })
+    expect(checkReleasesFile({ releases: [], launches: [{ month: '2026-13' }] })).toMatchObject({ success: false, error: expect.stringContaining('AAAA-MM') })
+  })
 })

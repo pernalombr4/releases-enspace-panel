@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendarEntries, hasDetails, originalDateEntries, releaseType, showsOverview, undatedReleases } from './calendar'
+import { calendarEntries, calendarStatus, currentMonth, hasDetails, launchReleases, monthLabel, originalDateEntries, releaseType, showsOverview, undatedReleases } from './calendar'
 import { ReleasesFileSchema, ReleaseSchema } from './model'
 
 describe('releaseType', () => {
@@ -77,5 +77,32 @@ describe('releases antigas com resumo', () => {
     })
     expect(hasDetails(release)).toBe(true)
     expect(showsOverview(release)).toBe(false)
+  })
+})
+
+describe('versões e lançamentos do mês', () => {
+  const parse = (r: Record<string, unknown>) => ReleaseSchema.parse(r)
+
+  it('versão revertida aparece como Revertida; com texto para as áreas, tem página', () => {
+    expect(calendarStatus(parse({ version: '3.5', releasedAt: '2026-12-10', reverted: true }))).toBe('reverted')
+    expect(hasDetails(parse({ version: '3.5', releasedAt: '2026-12-10', areasText: 'Texto' }))).toBe(true)
+    expect(hasDetails(parse({ version: '3.5', releasedAt: '2026-12-10' }))).toBe(false)
+  })
+
+  it('versões do mês: as ligadas ao mês e, sem ligação, as minor e major que saíram nele', () => {
+    const releases = [
+      parse({ version: '3.5', releasedAt: '2026-12-10', launch: '2026-12' }),
+      parse({ version: '3.5.1', releasedAt: '2026-12-12' }),
+      parse({ version: '3.6', releasedAt: '2026-12-20' }),
+      parse({ version: '3.7', releasedAt: '2026-12-28', launch: '2027-01' }),
+      parse({ version: '3.8', releasedAt: '2026-12-29', reverted: true })
+    ]
+    expect(launchReleases('2026-12', releases).map(r => r.version)).toEqual(['3.5', '3.6'])
+    expect(launchReleases('2027-01', releases).map(r => r.version)).toEqual(['3.7'])
+  })
+
+  it('nome do mês e mês de hoje em Brasília', () => {
+    expect(monthLabel('2026-12')).toBe('dezembro de 2026')
+    expect(currentMonth(new Date('2027-01-01T02:00:00Z'))).toBe('2026-12')
   })
 })

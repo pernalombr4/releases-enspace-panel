@@ -1,4 +1,4 @@
-import type { ItemKind, ItemOrigin, ItemStatus, Level, ReleaseHealth, ReleaseStage, ReleaseType } from './vocabulary'
+import type { ItemKind, ItemOrigin, ItemStatus, LaunchStatus, LaunchTier, Level, ReleaseHealth, ReleaseStage, ReleaseType } from './vocabulary'
 
 /** Cores semânticas do Nuxt UI (definidas em app.config.ts). */
 export type UiColor = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'
@@ -208,9 +208,18 @@ export const RELEASE_TYPE_META: Record<ReleaseType, {
   }
 }
 
+/** A versão subiu e foi revertida: saiu de produção. */
+export const REVERTED_META: Meta = {
+  label: 'Revertida',
+  description: 'A versão subiu e foi desfeita: o que ela trouxe não está mais em produção.',
+  color: 'error',
+  icon: 'i-lucide-undo-2'
+}
+
 /** Situação de uma release no calendário. */
-export const CALENDAR_STATUS_META: Record<'released' | 'postponed' | 'planned' | 'moved', Omit<Meta, 'description'>> = {
+export const CALENDAR_STATUS_META: Record<'released' | 'reverted' | 'postponed' | 'planned' | 'moved', Omit<Meta, 'description'>> = {
   released: { label: 'Liberada', color: 'success', icon: 'i-lucide-rocket' },
+  reverted: { label: REVERTED_META.label, color: REVERTED_META.color, icon: REVERTED_META.icon },
   postponed: { label: 'Adiada', color: 'warning', icon: 'i-lucide-calendar-x' },
   planned: { label: 'Prevista', color: 'neutral', icon: 'i-lucide-calendar-clock' },
   moved: { label: 'Adiada', color: 'warning', icon: 'i-lucide-calendar-x' }
@@ -218,3 +227,47 @@ export const CALENDAR_STATUS_META: Record<'released' | 'postponed' | 'planned' |
 
 /** Na lista do calendário, a release adiada aparece na data nova com este selo (a data original leva "Adiada"). */
 export const CALENDAR_NEW_DATE_META: Omit<Meta, 'description'> = { label: 'Nova data', color: 'warning', icon: 'i-lucide-calendar-clock' }
+
+/** Situação do texto de novidades do lançamento do mês. */
+export const LAUNCH_STATUS_META: Record<LaunchStatus, Meta> = {
+  preparing: {
+    label: 'Preparando o texto',
+    description: 'Produtos está escrevendo o texto de novidades do mês. O prazo é a última terça-feira do mês.',
+    color: 'neutral',
+    icon: 'i-lucide-pencil-line'
+  },
+  sent: {
+    label: 'Texto enviado às áreas',
+    description: 'O texto de novidades foi enviado por e-mail ao Marketing e a Projetos.',
+    color: 'info',
+    icon: 'i-lucide-mail-check'
+  },
+  launched: {
+    label: 'Lançado',
+    description: 'As novidades do mês foram lançadas aos clientes.',
+    color: 'success',
+    icon: 'i-lucide-party-popper'
+  }
+}
+
+/** Nível de lançamento da demanda, definido por Produtos. */
+export const TIER_META: Record<LaunchTier, Meta> = {
+  1: {
+    label: 'Tier 1',
+    description: 'Muda o jeito de trabalhar do cliente ou exige ação dele.',
+    color: 'primary',
+    icon: 'i-lucide-signal-high'
+  },
+  2: {
+    label: 'Tier 2',
+    description: 'Novidade que vale anunciar.',
+    color: 'secondary',
+    icon: 'i-lucide-signal-medium'
+  },
+  3: {
+    label: 'Tier 3',
+    description: 'Melhoria ou correção que só entra no changelog.',
+    color: 'neutral',
+    icon: 'i-lucide-signal-low'
+  }
+}

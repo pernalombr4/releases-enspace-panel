@@ -142,3 +142,69 @@ export function normalizeLabel(value: string): string {
     .filter(word => word && !CONNECTIVES.has(word))
     .join(' ')
 }
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ' }
+
+function decodeEntities(value: string): string {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
+    if (code[0] === '#') {
+      const n = code[1]?.toLowerCase() === 'x' ? Number.parseInt(code.slice(2), 16) : Number.parseInt(code.slice(1), 10)
+      return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : whole
+    }
+    return ENTITIES[code.toLowerCase()] ?? whole
+  })
+}
+
+/**
+ * Texto simples de um campo HTML do Enspace (EnHtml), para o painel mostrar
+ * sem interpretar HTML: cada parágrafo, título ou bloco vira um parágrafo
+ * (separado por linha em branco), cada item de lista vira uma linha "• …" e
+ * os links ficam só com o texto visível (o endereço sai). Vazio: undefined.
+ */
+export function htmlText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const marked = value
+    .replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    // Editor que põe parágrafo dentro do item de lista: <li><p>texto</p></li>.
+    .replace(/(<\s*li[^>]*>)\s*<\s*p[^>]*>/gi, '$1')
+    .replace(/<\s*\/\s*p\s*>\s*(<\s*\/\s*li\s*>)/gi, '$1')
+    .replace(/<\s*li[^>]*>/gi, '\n• ')
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\s*\/?\s*(p|div|h[1-6]|ul|ol|blockquote|pre|table|tr|section)[^>]*>/gi, '\n\n')
+    .replace(/<[^>]*>/g, '')
+  const lines = decodeEntities(marked)
+    .split('\n')
+    .map(line => line.replace(/[ \t\u00a0]+/g, ' ').trim())
+  const paragraphs: string[] = []
+  let current: string[] = []
+  for (const line of lines) {
+    if (line) {
+      current.push(line)
+    } else if (current.length) {
+      paragraphs.push(current.join('\n'))
+      current = []
+    }
+  }
+  if (current.length) paragraphs.push(current.join('\n'))
+  // Itens de lista seguidos ficam no mesmo parágrafo.
+  const merged = paragraphs.reduce<string[]>((acc, p) => {
+    const last = acc[acc.length - 1]
+    if (last !== undefined && last.split('\n').every(l => l.startsWith('• ')) && p.split('\n').every(l => l.startsWith('• '))) {
+      acc[acc.length - 1] = `${last}\n${p}`
+    } else {
+      acc.push(p)
+    }
+    return acc
+  }, [])
+  const result = merged.join('\n\n').trim()
+  return result || undefined
+}
+
+/** Endereço do GitHub (repositório, tag, PR, commit) escrito no texto. */
+export const GITHUB_URL = /\b(?:https?:\/\/)?(?:www\.)?github\.com\/\S*/gi
+
+/** Tira do texto os endereços do GitHub; devolve o texto e se havia algum. */
+export function withoutGithubLinks(value: string): { text: string, removed: boolean } {
+  const text = value.replace(GITHUB_URL, '').replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').trim()
+  return { text, removed: text !== value.trim() }
+}

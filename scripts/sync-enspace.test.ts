@@ -10,9 +10,9 @@ import { UsageError, main, parseArgs } from './sync-enspace'
 // Nenhuma chamada sai da máquina; a "chave" só existe para o servidor falso.
 
 const FIXTURE = join(import.meta.dirname, '..', 'fixtures', 'enspace.json')
-const NOW = new Date('2026-10-03T16:40:00.000Z')
+const NOW = new Date('2026-12-07T16:40:00.000Z')
 
-/** Arquivo manual fictício: duas releases antigas, a 3.1 com itens próprios e a 3.2. */
+/** Arquivo manual fictício: releases antigas, a 3.0.3 (cancelada no Enspace), a 3.1 com itens próprios e a 3.5 com as release notes. */
 const BASE = {
   sample: false,
   updatedAt: '2026-10-01T10:00:00-03:00',
@@ -33,7 +33,7 @@ const BASE = {
         { id: '3.1-02', title: 'Item manual B', status: 'ready', updatedAt: '2026-10-01T10:00:00-03:00' }
       ]
     },
-    { version: '3.2', targetDate: '2026-10-27', items: [] }
+    { version: '3.5', summary: 'Resumo das release notes da 3.5.', links: [{ label: 'Release notes', url: 'https://docs.exemplo.com/release-3-5-0' }] }
   ]
 }
 
@@ -77,16 +77,19 @@ describe('pnpm sync --fixture (SDK contra o servidor local)', () => {
     expect(code).toBe(0)
     const report = out.join('\n')
     expect(report).toContain('simulação, nada foi gravado')
-    expect(report).toContain('3 releases, 8 demandas, 2 chamados')
-    expect(report).toMatch(/3\.1\s+Enspace\s+alterada\s+2 → 1/)
-    expect(report).toMatch(/3\.0\.4\s+Enspace\s+nova\s+3/)
+    expect(report).toContain('5 versões, 2 lançamentos do mês, 7 demandas, 2 chamados')
+    expect(report).toContain('Versões: 2 no ar, 1 revertida, 1 cancelada, 1 do ciclo antigo ou sem status (fora do painel).')
+    expect(report).toMatch(/3\.5\s+Enspace\s+alterada\s+0 → 1\s+Em planejamento → Liberada/)
+    expect(report).toMatch(/3\.5\.1\s+Enspace\s+nova\s+1\s+Liberada/)
+    expect(report).toMatch(/3\.4\.2\s+Enspace\s+nova\s+1\s+Revertida/)
+    expect(report).toMatch(/3\.1\s+manual\s+igual\s+2/)
     expect(report).toMatch(/3\.0\.3\s+—\s+sai/)
-    expect(report).toMatch(/2\.15\s+manual\s+igual/)
-    expect(report).toContain('Avisos (2)')
+    expect(report).toMatch(/2026-12\s+nova\s+Texto enviado às áreas\s+29\/12\/2026\s+3\.5\s+1/)
+    expect(report).toContain('Nenhum aviso.')
     expect(JSON.parse(await readFile(basePath, 'utf8'))).toEqual(BASE)
   })
 
-  it('grava a saída validada: Enspace vence, só na base continua, cancelada sai', async () => {
+  it('grava a saída validada: Enspace vale na mesma versão, só na base continua, cancelada e ciclo antigo não entram', async () => {
     const outPath = join(dir, 'out', 'releases.json')
     const { io, err } = capture()
     expect(await main(['--fixture', FIXTURE, '--base', basePath, '--out', outPath], {}, io, NOW)).toBe(0)
@@ -94,32 +97,56 @@ describe('pnpm sync --fixture (SDK contra o servidor local)', () => {
 
     const written = JSON.parse(await readFile(outPath, 'utf8'))
     expect(checkReleasesFile(written).success).toBe(true)
-    expect(written.updatedAt).toBe('2026-10-03T13:40:00-03:00')
-    expect(written.releases.map((r: { version: string }) => r.version)).toEqual(['2.15', '3.0', '3.0.4', '3.1', '3.2'])
+    expect(written.updatedAt).toBe('2026-12-07T13:40:00-03:00')
+    expect(written.releases.map((r: { version: string }) => r.version)).toEqual(['2.15', '3.0', '3.1', '3.4.2', '3.5', '3.5.1'])
+    expect(written.releases.find((r: { version: string }) => r.version === '3.1')).toEqual(BASE.releases[3])
 
-    const r31 = written.releases.find((r: { version: string }) => r.version === '3.1')
-    expect(r31).toEqual({
-      version: '3.1',
+    const r35 = written.releases.find((r: { version: string }) => r.version === '3.5')
+    expect(r35).toEqual({
+      version: '3.5',
+      summary: 'Resumo das release notes da 3.5.',
+      links: [{ label: 'Release notes', url: 'https://docs.exemplo.com/release-3-5-0' }],
       type: 'minor',
-      stage: 'planning',
-      postponement: { postponed: true },
-      milestones: [{ label: 'Abertura do escopo', date: '2026-09-01' }],
+      stage: 'released',
+      releasedAt: '2026-12-10',
+      areasText: 'Os dashboards agora podem ser exportados em PDF.\n\n• O arquivo sai com as cores do workspace.\n• Cada gráfico vira uma página.',
+      launch: '2026-12',
       items: [{
-        id: 'DEM00000000000000000000000000011',
-        title: 'Exportação de relatório em PDF corta a última coluna',
-        kind: 'fix',
-        status: 'ready',
+        id: 'DEM00000000000000000000000000010',
+        title: 'Exportar dashboard em PDF',
+        kind: 'innovation',
+        tier: 1,
+        status: 'released',
         priority: 'high',
         audience: 'Todos os clientes',
         origin: 'client',
         clientCount: 1,
         owner: 'Pessoa de Produto',
         tickets: [{ ref: 'CHA00000000000000000000000000031', title: 'PDF corta a última coluna', client: 'CLIENTE ALFA LTDA' }],
-        updatedAt: '2026-10-02T19:12:00.000Z'
+        updatedAt: '2026-12-10T15:00:00.000Z'
       }]
     })
-    // Texto interno do Enspace nunca chega ao arquivo.
-    expect(JSON.stringify(written)).not.toMatch(/Texto interno|Texto do cliente|Alguém por e-mail/)
+    expect(written.releases.find((r: { version: string }) => r.version === '3.4.2')).toMatchObject({ reverted: true, items: [{ status: 'testing' }] })
+    expect(written.launches).toEqual([
+      {
+        month: '2026-12',
+        title: 'Novidades de dezembro de 2026',
+        textDeadline: '2026-12-29',
+        textStatus: 'sent',
+        sentAt: '2026-12-29T15:00:00.000Z',
+        text: 'Em dezembro, os dashboards ganharam exportação em PDF.',
+        highlights: [{ id: 'DEM00000000000000000000000000010', title: 'Exportar dashboard em PDF', kind: 'innovation', tier: 1 }]
+      },
+      {
+        month: '2027-01',
+        title: 'Novidades de janeiro de 2027',
+        textDeadline: '2027-01-26',
+        textStatus: 'preparing',
+        highlights: [{ id: 'DEM00000000000000000000000000012', title: 'Filtro por período no quadro', kind: 'improvement', tier: 2 }]
+      }
+    ])
+    // Changelog, link do GitHub, rascunho e texto interno do Enspace nunca chegam ao arquivo.
+    expect(JSON.stringify(written)).not.toMatch(/github|changelog|feat\(|Rascunho|Texto interno|Texto do cliente|Alguém por e-mail|enlighten-api/i)
   })
 
   it('sem mudanças, não regrava a base', async () => {
@@ -129,7 +156,7 @@ describe('pnpm sync --fixture (SDK contra o servidor local)', () => {
     const before = await stat(basePath)
 
     const second = capture()
-    expect(await main(['--fixture', FIXTURE, '--base', basePath, '--out', basePath], {}, second.io, new Date('2026-10-04T12:00:00Z'))).toBe(0)
+    expect(await main(['--fixture', FIXTURE, '--base', basePath, '--out', basePath], {}, second.io, new Date('2026-12-08T12:00:00Z'))).toBe(0)
     expect(second.out.join('\n')).toContain('Sem mudanças')
     expect(await readFile(basePath, 'utf8')).toBe(first)
     expect((await stat(basePath)).mtimeMs).toBe(before.mtimeMs)
@@ -152,7 +179,7 @@ describe('pnpm sync pelas variáveis de ambiente', () => {
     expect(err).toEqual([])
     expect(code).toBe(0)
     // Uma página, a contagem e as definições de campo de cada categoria.
-    expect(fake.requests).toEqual(['releases_deploys', 'demandas', 'chamados'].flatMap(slug => [
+    expect(fake.requests).toEqual(['releases_deploys', 'lancamentos_mes', 'demandas', 'chamados'].flatMap(slug => [
       `GET /ws/types/${slug}/items?_limit=100&_start=0&_sort=id:asc`,
       `GET /ws/types/${slug}/items/count`,
       `GET /ws/types/${slug}/fields`
@@ -165,7 +192,7 @@ describe('pnpm sync pelas variáveis de ambiente', () => {
     const { io, err } = capture()
     const code = await main(['--base', basePath, '--out', outPath], { ENSPACE_API_URL: fake.url, ENSPACE_API_KEY: 'chave-de-teste' }, io, NOW)
     expect(code).toBe(1)
-    expect(err.join('\n')).toContain('A leitura de releases_deploys veio incompleta: vieram 3 registros, mas a contagem diz 8')
+    expect(err.join('\n')).toContain('A leitura de releases_deploys veio incompleta: vieram 5 registros, mas a contagem diz 10')
     await expect(stat(outPath)).rejects.toThrow()
   })
 
