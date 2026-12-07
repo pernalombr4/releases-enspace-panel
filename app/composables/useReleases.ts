@@ -114,12 +114,14 @@ const _useReleases = () => {
   })
 
   const releases = computed(() => applyPostponements(data.value?.releases ?? [], postponements.value))
+  /** Lançamentos do mês, do mais antigo para o mais novo. */
+  const launches = computed(() => data.value?.launches ?? [])
   /** Próxima release do ENSPACE. */
   const nextRelease = computed(() => defaultRelease(releases.value))
   /** Próxima release de um produto (a última, se todas já saíram). */
   const nextOf = (product: Product) => defaultRelease(releases.value, product)
 
-  return { file, data, releases, nextRelease, nextOf, error, loading, fetchedAt, changed, refresh, fetchFile }
+  return { file, data, releases, launches, nextRelease, nextOf, error, loading, fetchedAt, changed, refresh, fetchFile }
 }
 
 export const useReleases = createSharedComposable(_useReleases)

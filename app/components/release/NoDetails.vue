@@ -8,6 +8,7 @@ const props = defineProps<{ release: Release }>()
 
 const when = computed(() => {
   const r = props.release
+  if (r.reverted) return r.releasedAt ? `Subiu em ${formatDayYear(r.releasedAt)} e foi revertida.` : 'Subiu e foi revertida.'
   if (r.releasedAt && r.registry?.publishedAt) {
     return `Liberada em ${formatDayYear(r.releasedAt)}. Release notes publicadas em ${formatDayYear(r.registry.publishedAt)}.`
   }
@@ -24,6 +25,8 @@ const when = computed(() => {
     </div>
 
     <ReleaseCompanions :release="release" />
+
+    <ReleaseVersionNotes :release="release" />
 
     <p v-if="release.summary" class="text-sm text-default">
       {{ release.summary }}
@@ -43,11 +46,13 @@ const when = computed(() => {
     </div>
 
     <UAlert
-      v-if="release.summary || release.links?.length"
+      v-if="release.summary || release.links?.length || release.areasText"
       color="neutral"
       variant="subtle"
       icon="i-lucide-info"
-      description="Os itens desta release não foram registrados no painel. O detalhamento está nas release notes."
+      :description="release.links?.length
+        ? 'Os itens desta release não foram registrados no painel. O detalhamento está nas release notes.'
+        : 'Os itens desta versão ainda não foram ligados a ela no painel.'"
     />
     <UEmpty
       v-else

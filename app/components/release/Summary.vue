@@ -32,6 +32,7 @@ const postponedText = computed(() => {
     <div class="flex flex-col gap-3">
       <ReleaseBadges :release="release" />
       <ReleaseCompanions :release="release" />
+      <ReleaseVersionNotes :release="release" />
       <UAlert
         v-if="postponedText"
         color="warning"

@@ -70,69 +70,79 @@ export function relation(id: number, name: string, reference: string) {
   return { id, display: `${name} (${reference})`, reference }
 }
 
-/** Definições de campo de Releases & Deploys. Os valores de status são inventados de propósito: só montagem_escopo é conhecido. */
-export const RELEASE_FIELD_DEFS: Field[] = [
+/** Definições de campo de Versões (`releases_deploys`), com os valores reais de 2026-12-07. */
+export const VERSION_FIELD_DEFS: Field[] = [
   plainField('versao'),
-  selectField('tipo', [['hotfix', 'Hotfix'], ['patch', 'Patch'], ['minor', 'Minor'], ['major', 'Major']]),
+  selectField('tipo', [['patch', 'Patch — próxima correção (develop)'], ['minor', 'Minor — próxima versão com novidades'], ['major', 'Major — próxima versão grande']]),
   selectField('status', [
-    ['st_plan', 'Planejada'],
+    ['planejada', 'Planejada'],
     ['montagem_escopo', 'Montagem do escopo'],
-    ['st_disc', 'Escopo em discussão'],
-    ['st_dist', 'Distribuição de responsáveis'],
-    ['st_dev', 'Em desenvolvimento'],
-    ['st_homolog', 'Em homologação'],
-    ['st_done', 'Concluída'],
-    ['st_fail', 'Deploy falhou'],
-    ['st_cancel', 'Cancelada']
+    ['escopo_em_discussao', 'Escopo em discussão'],
+    ['distribuicao', 'Distribuição de responsáveis'],
+    ['em_desenvolvimento', 'Em desenvolvimento'],
+    ['em_homologacao', 'Em homologação'],
+    ['concluida', 'Concluída'],
+    ['falhou', 'Deploy falhou'],
+    ['cancelada', 'Cancelada'],
+    ['no_ar', 'No ar'],
+    ['revertida', 'Revertida']
   ]),
-  selectField('deploy_confirmado', [['sim', 'Subiu'], ['adiado', 'Não subiu — foi adiado'], ['falhou', 'Não subiu — falhou']]),
   plainField('data_hora', 'EnlCalendar'),
-  plainField('data_deploy_real', 'EnlCalendar'),
-  plainField('data_abertura_escopo', 'EnlCalendar'),
-  plainField('reuniao_data', 'EnlCalendar'),
-  plainField('data_limite_resp', 'EnlCalendar'),
-  plainField('responsavel', 'EnRel'),
-  plainField('motivo_adiamento', 'EnTextArea')
+  plainField('changelog', 'EnHtml'),
+  plainField('texto_areas', 'EnHtml'),
+  plainField('repositorios'),
+  plainField('lancamento_rel', 'EnRel')
 ]
 
-/** Definições de campo de Demandas, com os valores reais de status, tipo e prioridade. */
+/** Definições de campo de Lançamentos do mês (`lancamentos_mes`), com os valores reais. */
+export const LAUNCH_FIELD_DEFS: Field[] = [
+  plainField('titulo'),
+  plainField('mes', 'EnlCalendar'),
+  plainField('prazo_texto', 'EnlCalendar'),
+  plainField('data_d0', 'EnlCalendar'),
+  selectField('status', [['preparando', 'Preparando'], ['texto_enviado', 'Texto enviado às áreas'], ['lancado', 'Lançado']]),
+  plainField('texto_novidades', 'EnHtml'),
+  plainField('enviado_em', 'EnlCalendar'),
+  plainField('demandas_destaque', 'EnRelMulti')
+]
+
+/** Definições de campo de Demandas, com os valores e rótulos reais de 2026-12-07. */
 export const DEMAND_FIELD_DEFS: Field[] = [
   plainField('titulo'),
   selectField('tipo', [
     ['bug', 'Bug'],
-    ['divida_tecnica', 'Dívida técnica'],
     ['melhoria', 'Melhoria'],
     ['nova_funcionalidade', 'Nova funcionalidade'],
-    ['solicitacao_automacao', 'Automação']
+    ['solicitacao_automacao', 'Automação'],
+    ['divida_tecnica', 'Dívida técnica']
   ]),
   selectField('status', [
-    ['backlog', 'Backlog'],
+    ['backlog', 'A refinar'],
+    ['pronto', 'Na fila'],
+    ['em_progresso', 'Em progresso'],
+    ['liberada_teste', 'Em homologação'],
+    ['em_revisao', 'Em revisão'],
+    ['validada_teste', 'Aprovada para deploy'],
     ['bloqueado', 'Bloqueado'],
     ['cancelado', 'Cancelado'],
-    ['concluido', 'Concluído'],
-    ['em_progresso', 'Em progresso'],
-    ['em_revisao', 'Em revisão'],
-    ['liberada_teste', 'Liberada para teste'],
-    ['nao_reproduzivel', 'Não reproduzível'],
-    ['pronto', 'Pronto'],
-    ['validada_teste', 'Validada em teste']
+    ['concluido', 'Em produção'],
+    ['nao_reproduzivel', 'Não reproduzível']
   ]),
-  selectField('prioridade', [['alta', 'Alta'], ['baixa', 'Baixa'], ['critica', 'Crítica'], ['media', 'Média'], ['urgente', 'Urgente']]),
-  selectField('release_estado', [
-    ['re_plan', 'Planejada na release'],
-    ['re_risk', 'Em risco'],
-    ['re_out', 'Removida do escopo'],
-    ['re_decide', 'Não subiu — decidir destino'],
-    ['re_done', 'Entregue na release']
-  ]),
-  selectField('dev_situacao', [['ds_wip', 'Em andamento'], ['ds_prod', 'Tudo em produção'], ['ds_block', 'Tem item bloqueado']]),
-  selectField('risco_release', [['sim', 'Sim'], ['nao', 'Não']]),
+  selectField('prioridade', [['critica', 'Crítica'], ['urgente', 'Urgente'], ['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']]),
   // Lista "Produtos Enlighten": as 2 opções vistas no workspace em 06/10/2026.
   selectField('produto', [['en-space', 'ENSPACE'], ['en-ms-plugin', 'Plugin Word']]),
-  selectField('alcance', [['al_all', 'Todos os clientes'], ['al_one', 'Um cliente específico'], ['al_tbd', 'A definir']]),
-  selectField('origem', [['or_client', 'Cliente'], ['or_internal', 'Interna']]),
+  selectField('alcance', [
+    ['todos_clientes', 'Todos os clientes'],
+    ['clientes_especificos', 'Alguns clientes específicos'],
+    ['cliente_especifico', 'Um cliente específico'],
+    ['interno', 'Interno — não afeta clientes'],
+    ['nao_identificado', 'A definir — decidimos na entrega']
+  ]),
+  selectField('origem', [['cliente', 'Cliente'], ['interna', 'Interna']]),
+  selectField('nivel_lancamento', [['tier_1', 'Tier 1'], ['tier_2', 'Tier 2'], ['tier_3', 'Tier 3']]),
   plainField('clientes_solicitantes_n', 'EnlNumber'),
-  plainField('release_rel', 'EnRel'),
+  plainField('subiu_na_versao', 'EnRel'),
+  plainField('lancamento_mes', 'EnRel'),
   plainField('chamados_origem', 'EnRelMulti'),
   plainField('responsavel_produto_rel', 'EnRel')
 ]

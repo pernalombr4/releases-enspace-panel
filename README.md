@@ -27,6 +27,8 @@ Enquanto `data/releases.enc.json` não existir, a publicação usa os dados fict
 - **Visão geral da release:** fase, saúde (no prazo, em atenção ou atrasada), data de subida com contagem regressiva, próximo marco, % de itens prontos, distribuição por status, linha do tempo, pontos de atenção para as áreas e atualizações recentes.
 - **Itens:** quadro por status ou lista, com busca e filtros (tudo fica na URL, para compartilhar a visão), e detalhes do item numa gaveta lateral.
 - **Calendário:** todas as releases (passadas e futuras) num calendário com destaque por tipo (**major** sólido, **minor** suave, **patch** contornado), filtro por tipo, lista do período e histórico completo em tabela. Releases antigas podem ter só versão e data; nesse caso aparecem como "sem detalhes registrados".
+- **Versões do Enspace:** a versão que entrou no ar mostra o texto "O que mudou para o cliente", revisado por Produtos, quando preenchido. A versão desfeita leva o selo **Revertida**. O changelog e os links do GitHub nunca chegam à página.
+- **Lançamentos do mês** (`/lancamentos`): o mês atual em destaque, com a situação do texto de novidades (preparando, enviado às áreas ou lançado), o prazo, as versões do mês, as demandas em destaque com o nível (Tier 1, 2 ou 3) e o texto, depois de enviado. Abaixo, todos os meses numa tabela.
 - **Busca global (Ctrl/⌘ + K)** por release ou item.
 - **Adiamento público:** cada release mostra se foi **adiada** ou teve a **data mantida**. Quando adiada, aparecem a data original, a nova data e o motivo.
 - **Como ler o painel:** glossário dos status.
@@ -67,16 +69,16 @@ Em `shared/enspace/`:
 | Arquivo | O que faz |
 |---|---|
 | `client.ts` | Cliente do SDK a partir das variáveis de ambiente; `listAll` pagina e confere a contagem. |
-| `mapping.ts` | Releases & Deploys e Demandas → releases e itens do painel. |
+| `mapping.ts` | Versões, Lançamentos do mês e Demandas → versões, lançamentos e itens do painel. |
 | `requests.ts` | Chamados com cliente relacionado, ligados às demandas. |
 | `options.ts` | Rótulo de cada opção de seleção, pelas definições de campo. |
-| `values.ts` | Leitores de valor: datas (`Date` ou texto), relações, números. |
+| `values.ts` | Leitores de valor: datas (`Date` ou texto), relações, números e texto rico em texto simples, sem link do GitHub. |
 | `sync.ts` | Junta com o arquivo manual, valida e monta o relatório. |
 | `postponement.ts` | Endpoint de adiamento, lido pelo navegador (veja abaixo). |
 
 ### Nomes
 
-Código, workflows, secrets e mensagens de commit dos bots ficam em inglês (regra de 03/10/2026). O que vem do Enspace fica como está lá, em português: slugs de categoria e de campo (`releases_deploys`, `release_rel`) e valores de opção (`montagem_escopo`). Texto para pessoas (telas, README, documentação) fica em português.
+Código, workflows, secrets e mensagens de commit dos bots ficam em inglês (regra de 03/10/2026). O que vem do Enspace fica como está lá, em português: slugs de categoria e de campo (`releases_deploys`, `subiu_na_versao`) e valores de opção (`no_ar`). Texto para pessoas (telas, README, documentação) fica em português.
 
 ### MCP do Nuxt e do Nuxt UI
 
@@ -88,12 +90,14 @@ O `.mcp.json` registra os servidores MCP oficiais (`https://ui.nuxt.com/mcp` e `
 
 Todo acesso ao Enspace passa pelo SDK oficial (`@be-enlighten/enspace-sdk-core` e `@be-enlighten/enspace-sdk-schemas`): autenticação por token, erros tipados e nova tentativa automática em erro 5xx, 429 e falha de rede. A sincronização só lê o Enspace, nunca grava lá. Os passos:
 
-1. Lê as categorias Releases & Deploys, Demandas e Chamados, de 100 em 100, e a contagem de cada uma. Se a contagem não bater com o que veio, para com erro: a API corta listas sem avisar.
+1. Lê as categorias Versões (`releases_deploys`), Lançamentos do mês (`lancamentos_mes`), Demandas e Chamados, de 100 em 100, e a contagem de cada uma. Se a contagem não bater com o que veio, para com erro: a API corta listas sem avisar.
 2. Lê as definições de campo, para trocar o valor de cada seleção pelo rótulo. Valor fora das opções, ou sem regra no painel, vira aviso.
 3. Junta com o arquivo manual (`--base`):
-   - versão nos dois: vale a do Enspace;
+   - só entram as versões No ar e Revertida; as do ciclo antigo ficam de fora e não mudam o arquivo;
+   - versão nos dois: a do Enspace entra por cima (tipo, fase, data, revertida, texto para as áreas e lançamento do mês); nome, resumo e links ficam os do arquivo, e os itens também, quando o Enspace não tem nenhum;
    - versão só no arquivo manual: continua;
-   - versão cancelada no Enspace: sai.
+   - versão cancelada no Enspace: sai;
+   - lançamentos do mês: vêm sempre do Enspace.
 4. Valida o resultado como o `encrypt-data.ts` e grava em `--out`. Se as releases não mudaram, o arquivo fica como está.
 
 | Variável | Padrão |

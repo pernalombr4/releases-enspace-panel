@@ -23,6 +23,7 @@ watch(product, (value) => {
 
 const eyebrow = computed(() => {
   if (!release.value) return ''
+  if (release.value.reverted) return 'Revertida'
   if (release.value.stage === 'released') return 'Liberada'
   return release.value.version === nextOf(release.value.product)?.version ? 'Próxima release' : 'Em seguida'
 })

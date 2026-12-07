@@ -1,44 +1,40 @@
 {
-  "_comment": "Workspace fictício no formato da API do Enspace (GET /ws/types/{slug}/items e /fields), para rodar pnpm sync --fixture sem chamar a API. Reproduz o estado descrito na seção 5 de docs/integracao-enspace.md: a 3.1.0 em montagem do escopo, sem data e com 1 demanda; a 3.0.4 sem data. Nomes de pessoas e clientes são inventados, assim como os valores de opção ainda desconhecidos (do status das releases, só montagem_escopo é real).",
+  "_comment": "Workspace fictício no formato da API do Enspace (GET /ws/types/{slug}/items e /fields), para rodar pnpm sync --fixture sem chamar a API. Segue o modelo de 2026-12-05 (docs/integracao-enspace.md): Versões com 1 registro do ciclo antigo (3.1.0), 2 no ar (3.5.0 minor com texto para as áreas, 3.5.1 patch), 1 revertida (3.4.2) e 1 cancelada (3.0.3); 2 Lançamentos do mês (dezembro com o texto enviado, janeiro preparando); demandas ligadas pela Subiu na versão. Os valores de opção são os reais; nomes de pessoas, clientes e textos são inventados.",
   "types": {
     "releases_deploys": {
       "fields": [
         {
           "id": 1,
-          "refId": "versao",
-          "name": "versao",
-          "label": "Versão",
-          "type": "inputText"
-        },
-        {
-          "id": 2,
           "refId": "titulo",
           "name": "titulo",
           "label": "Título",
           "type": "inputText"
         },
         {
+          "id": 2,
+          "refId": "versao",
+          "name": "versao",
+          "label": "Versão",
+          "type": "inputText"
+        },
+        {
           "id": 3,
           "refId": "tipo",
           "name": "tipo",
-          "label": "Tipo",
+          "label": "Tipo da release",
           "type": "EnlDropdown",
           "options": [
             {
-              "value": "hotfix",
-              "label": "Hotfix"
-            },
-            {
               "value": "patch",
-              "label": "Patch"
+              "label": "Patch — próxima correção (develop)"
             },
             {
               "value": "minor",
-              "label": "Minor"
+              "label": "Minor — próxima versão com novidades"
             },
             {
               "value": "major",
-              "label": "Major"
+              "label": "Major — próxima versão grande"
             }
           ]
         },
@@ -58,11 +54,11 @@
               "label": "Montagem do escopo"
             },
             {
-              "value": "escopo_discussao",
+              "value": "escopo_em_discussao",
               "label": "Escopo em discussão"
             },
             {
-              "value": "distribuicao_responsaveis",
+              "value": "distribuicao",
               "label": "Distribuição de responsáveis"
             },
             {
@@ -78,12 +74,20 @@
               "label": "Concluída"
             },
             {
-              "value": "deploy_falhou",
+              "value": "falhou",
               "label": "Deploy falhou"
             },
             {
               "value": "cancelada",
               "label": "Cancelada"
+            },
+            {
+              "value": "no_ar",
+              "label": "No ar"
+            },
+            {
+              "value": "revertida",
+              "label": "Revertida"
             }
           ]
         },
@@ -91,114 +95,309 @@
           "id": 5,
           "refId": "data_hora",
           "name": "data_hora",
-          "label": "Data e hora do deploy",
+          "label": "No ar em",
           "type": "EnlCalendar"
         },
         {
           "id": 6,
-          "refId": "data_deploy_real",
-          "name": "data_deploy_real",
-          "label": "Data real do deploy",
-          "type": "EnlCalendar"
+          "refId": "repositorios",
+          "name": "repositorios",
+          "label": "Repositórios que subiram",
+          "type": "inputText"
         },
         {
           "id": 7,
-          "refId": "deploy_confirmado",
-          "name": "deploy_confirmado",
-          "label": "O deploy subiu?",
+          "refId": "changelog",
+          "name": "changelog",
+          "label": "Changelog",
+          "type": "EnHtml"
+        },
+        {
+          "id": 8,
+          "refId": "texto_areas",
+          "name": "texto_areas",
+          "label": "Texto para as áreas",
+          "type": "EnHtml"
+        },
+        {
+          "id": 9,
+          "refId": "cards_versao",
+          "name": "cards_versao",
+          "label": "Cards da versão",
+          "type": "inputText"
+        },
+        {
+          "id": 10,
+          "refId": "aviso_marketing",
+          "name": "aviso_marketing",
+          "label": "Aviso ao marketing",
           "type": "EnlDropdown",
           "options": [
             {
-              "value": "sim",
-              "label": "Subiu"
+              "value": "nao_se_aplica",
+              "label": "Não se aplica (patch)"
             },
             {
-              "value": "adiado",
-              "label": "Não subiu — foi adiado"
+              "value": "aguardando_texto",
+              "label": "Aguardando texto de Produtos"
             },
             {
-              "value": "falhou",
-              "label": "Não subiu — falhou"
+              "value": "enviado",
+              "label": "Enviado"
             }
           ]
         },
         {
-          "id": 8,
-          "refId": "motivo_adiamento",
-          "name": "motivo_adiamento",
-          "label": "O que aconteceu no deploy",
-          "type": "EnTextArea"
-        },
-        {
-          "id": 9,
-          "refId": "responsavel",
-          "name": "responsavel",
-          "label": "Responsável",
+          "id": 11,
+          "refId": "lancamento_rel",
+          "name": "lancamento_rel",
+          "label": "Lançamento do mês",
           "type": "EnRel"
         },
         {
-          "id": 10,
+          "id": 12,
+          "refId": "origem_registro",
+          "name": "origem_registro",
+          "label": "Origem do registro",
+          "type": "EnlDropdown",
+          "options": [
+            {
+              "value": "github",
+              "label": "GitHub"
+            },
+            {
+              "value": "rotina_claude",
+              "label": "Rotina do Claude"
+            },
+            {
+              "value": "manual",
+              "label": "Manual"
+            }
+          ]
+        },
+        {
+          "id": 13,
           "refId": "data_abertura_escopo",
           "name": "data_abertura_escopo",
           "label": "Abertura do escopo",
           "type": "EnlCalendar"
         },
         {
-          "id": 11,
-          "refId": "reuniao_data",
-          "name": "reuniao_data",
-          "label": "Reunião de escopo",
-          "type": "EnlCalendar"
-        },
-        {
-          "id": 12,
-          "refId": "data_limite_resp",
-          "name": "data_limite_resp",
-          "label": "Prazo dos responsáveis",
-          "type": "EnlCalendar"
+          "id": 14,
+          "refId": "responsavel",
+          "name": "responsavel",
+          "label": "Responsável",
+          "type": "EnRel"
         }
       ],
       "items": [
         {
           "id": 1,
           "reference": "REL00000000000000000000000000001",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-09-20T15:00:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "versao": "3.0.3",
-            "titulo": "Patch 3.0.3",
-            "tipo": "patch",
-            "status": "cancelada"
+            "titulo": "Minor 3.1.0",
+            "versao": "3.1.0",
+            "tipo": "minor",
+            "status": "montagem_escopo",
+            "data_abertura_escopo": "2026-09-01",
+            "responsavel": {
+              "id": 7,
+              "display": "Pessoa de Produto (PES00000000000000000000000000007)",
+              "reference": "PES00000000000000000000000000007"
+            }
           }
         },
         {
           "id": 2,
           "reference": "REL00000000000000000000000000002",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "versao": "3.0.4",
-            "titulo": "Hotfix 3.0.4",
-            "tipo": "hotfix",
-            "status": "em_desenvolvimento"
+            "titulo": "Versão 3.5.0",
+            "versao": "3.5.0",
+            "tipo": "minor",
+            "status": "no_ar",
+            "data_hora": "2026-12-10T14:00:00.000Z",
+            "repositorios": "en-space, enlighten-api",
+            "changelog": "<h2>en-space 3.5.0</h2><ul><li>feat(dashboard): exportar em PDF (DEM00000000000000000000000000010)</li></ul><p>https://github.com/exemplo/en-space/releases/tag/v3.5.0</p>",
+            "texto_areas": "<p>Os dashboards agora podem ser exportados em PDF.</p><ul><li><p>O arquivo sai com as cores do workspace.</p></li><li><p>Cada gráfico vira uma página.</p></li></ul>",
+            "cards_versao": "DEM00000000000000000000000000010",
+            "aviso_marketing": "enviado",
+            "lancamento_rel": {
+              "id": 40,
+              "display": "Novidades de dezembro de 2026",
+              "reference": "LAN00000000000000000000000000040"
+            },
+            "origem_registro": "github"
           }
         },
         {
           "id": 3,
           "reference": "REL00000000000000000000000000003",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "versao": "3.1.0",
-            "titulo": "Minor 3.1.0",
-            "tipo": "minor",
-            "status": "montagem_escopo",
-            "deploy_confirmado": "adiado",
-            "motivo_adiamento": "Texto interno: não vai para o painel",
-            "data_abertura_escopo": "2026-09-01"
+            "titulo": "Versão 3.5.1",
+            "versao": "3.5.1",
+            "tipo": "patch",
+            "status": "no_ar",
+            "data_hora": "2026-12-12T20:30:00.000Z",
+            "repositorios": "enlighten-api",
+            "changelog": "<ul><li>fix: corte da última coluna no PDF</li></ul>",
+            "aviso_marketing": "nao_se_aplica",
+            "origem_registro": "github"
+          }
+        },
+        {
+          "id": 4,
+          "reference": "REL00000000000000000000000000004",
+          "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
+          "data": {
+            "titulo": "Versão 3.4.2",
+            "versao": "3.4.2",
+            "tipo": "patch",
+            "status": "revertida",
+            "data_hora": "2026-12-03",
+            "origem_registro": "manual"
+          }
+        },
+        {
+          "id": 5,
+          "reference": "REL00000000000000000000000000005",
+          "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
+          "data": {
+            "titulo": "Patch 3.0.3",
+            "versao": "3.0.3",
+            "tipo": "patch",
+            "status": "cancelada"
+          }
+        }
+      ]
+    },
+    "lancamentos_mes": {
+      "fields": [
+        {
+          "id": 20,
+          "refId": "titulo",
+          "name": "titulo",
+          "label": "Título",
+          "type": "inputText"
+        },
+        {
+          "id": 21,
+          "refId": "mes",
+          "name": "mes",
+          "label": "Mês",
+          "type": "EnlCalendar"
+        },
+        {
+          "id": 22,
+          "refId": "prazo_texto",
+          "name": "prazo_texto",
+          "label": "Prazo do texto",
+          "type": "EnlCalendar"
+        },
+        {
+          "id": 23,
+          "refId": "data_d0",
+          "name": "data_d0",
+          "label": "Data de lançamento (D0)",
+          "type": "EnlCalendar"
+        },
+        {
+          "id": 24,
+          "refId": "status",
+          "name": "status",
+          "label": "Status",
+          "type": "EnlDropdown",
+          "options": [
+            {
+              "value": "preparando",
+              "label": "Preparando"
+            },
+            {
+              "value": "texto_enviado",
+              "label": "Texto enviado às áreas"
+            },
+            {
+              "value": "lancado",
+              "label": "Lançado"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "refId": "texto_novidades",
+          "name": "texto_novidades",
+          "label": "Texto de novidades",
+          "type": "EnHtml"
+        },
+        {
+          "id": 26,
+          "refId": "enviado_em",
+          "name": "enviado_em",
+          "label": "Enviado às áreas em",
+          "type": "EnlCalendar"
+        },
+        {
+          "id": 27,
+          "refId": "link_post",
+          "name": "link_post",
+          "label": "Link do post do mês",
+          "type": "inputText"
+        },
+        {
+          "id": 28,
+          "refId": "demandas_destaque",
+          "name": "demandas_destaque",
+          "label": "Demandas em destaque",
+          "type": "EnRelMulti"
+        }
+      ],
+      "items": [
+        {
+          "id": 40,
+          "reference": "LAN00000000000000000000000000040",
+          "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
+          "data": {
+            "titulo": "Novidades de dezembro de 2026",
+            "mes": "2026-12-01",
+            "prazo_texto": "2026-12-29",
+            "status": "texto_enviado",
+            "texto_novidades": "<p>Em dezembro, os dashboards ganharam exportação em PDF.</p>",
+            "enviado_em": "2026-12-29T15:00:00.000Z"
+          }
+        },
+        {
+          "id": 41,
+          "reference": "LAN00000000000000000000000000041",
+          "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
+          "data": {
+            "titulo": "Novidades de janeiro de 2027",
+            "mes": "2027-01-01",
+            "prazo_texto": "2027-01-26",
+            "status": "preparando",
+            "texto_novidades": "<p>Rascunho ainda em revisão</p>",
+            "demandas_destaque": [
+              {
+                "id": 12,
+                "display": "Filtro por período no quadro",
+                "reference": "DEM00000000000000000000000000012"
+              }
+            ]
           }
         }
       ]
@@ -211,84 +410,6 @@
           "name": "titulo",
           "label": "Título",
           "type": "inputText"
-        },
-        {
-          "id": 14,
-          "refId": "tipo",
-          "name": "tipo",
-          "label": "Tipo",
-          "type": "EnlDropdown",
-          "options": [
-            {
-              "value": "bug",
-              "label": "Bug"
-            },
-            {
-              "value": "divida_tecnica",
-              "label": "Dívida técnica"
-            },
-            {
-              "value": "melhoria",
-              "label": "Melhoria"
-            },
-            {
-              "value": "nova_funcionalidade",
-              "label": "Nova funcionalidade"
-            },
-            {
-              "value": "solicitacao_automacao",
-              "label": "Automação"
-            }
-          ]
-        },
-        {
-          "id": 15,
-          "refId": "status",
-          "name": "status",
-          "label": "Status",
-          "type": "EnlDropdown",
-          "options": [
-            {
-              "value": "backlog",
-              "label": "Backlog"
-            },
-            {
-              "value": "bloqueado",
-              "label": "Bloqueado"
-            },
-            {
-              "value": "cancelado",
-              "label": "Cancelado"
-            },
-            {
-              "value": "concluido",
-              "label": "Concluído"
-            },
-            {
-              "value": "em_progresso",
-              "label": "Em progresso"
-            },
-            {
-              "value": "em_revisao",
-              "label": "Em revisão"
-            },
-            {
-              "value": "liberada_teste",
-              "label": "Liberada para teste"
-            },
-            {
-              "value": "nao_reproduzivel",
-              "label": "Não reproduzível"
-            },
-            {
-              "value": "pronto",
-              "label": "Pronto"
-            },
-            {
-              "value": "validada_teste",
-              "label": "Validada em teste"
-            }
-          ]
         },
         {
           "id": 16,
@@ -320,80 +441,6 @@
           ]
         },
         {
-          "id": 17,
-          "refId": "release_rel",
-          "name": "release_rel",
-          "label": "Release",
-          "type": "EnRel"
-        },
-        {
-          "id": 18,
-          "refId": "release_estado",
-          "name": "release_estado",
-          "label": "Situação na release",
-          "type": "EnlDropdown",
-          "options": [
-            {
-              "value": "planejada",
-              "label": "Planejada na release"
-            },
-            {
-              "value": "em_risco",
-              "label": "Em risco"
-            },
-            {
-              "value": "removida",
-              "label": "Removida do escopo"
-            },
-            {
-              "value": "decidir_destino",
-              "label": "Não subiu — decidir destino"
-            },
-            {
-              "value": "entregue",
-              "label": "Entregue na release"
-            }
-          ]
-        },
-        {
-          "id": 19,
-          "refId": "dev_situacao",
-          "name": "dev_situacao",
-          "label": "Situação dos desenvolvimentos",
-          "type": "EnlDropdown",
-          "options": [
-            {
-              "value": "em_andamento",
-              "label": "Em andamento"
-            },
-            {
-              "value": "tudo_producao",
-              "label": "Tudo em produção"
-            },
-            {
-              "value": "item_bloqueado",
-              "label": "Tem item bloqueado"
-            }
-          ]
-        },
-        {
-          "id": 20,
-          "refId": "risco_release",
-          "name": "risco_release",
-          "label": "Risco para a release?",
-          "type": "EnlDropdown",
-          "options": [
-            {
-              "value": "sim",
-              "label": "Sim"
-            },
-            {
-              "value": "nao",
-              "label": "Não"
-            }
-          ]
-        },
-        {
           "id": 126,
           "refId": "produto",
           "name": "produto",
@@ -407,44 +454,6 @@
             {
               "value": "en-ms-plugin",
               "label": "Plugin Word"
-            }
-          ]
-        },
-        {
-          "id": 21,
-          "refId": "alcance",
-          "name": "alcance",
-          "label": "Alcance",
-          "type": "EnlDropdown",
-          "options": [
-            {
-              "value": "todos",
-              "label": "Todos os clientes"
-            },
-            {
-              "value": "um_cliente",
-              "label": "Um cliente específico"
-            },
-            {
-              "value": "a_definir",
-              "label": "A definir"
-            }
-          ]
-        },
-        {
-          "id": 22,
-          "refId": "origem",
-          "name": "origem",
-          "label": "Origem",
-          "type": "EnlDropdown",
-          "options": [
-            {
-              "value": "cliente",
-              "label": "Cliente"
-            },
-            {
-              "value": "interna",
-              "label": "Interna"
             }
           ]
         },
@@ -475,162 +484,315 @@
           "name": "descricao",
           "label": "Descrição",
           "type": "EnHtml"
+        },
+        {
+          "id": 60,
+          "refId": "tipo",
+          "name": "tipo",
+          "label": "Tipo",
+          "type": "EnlDropdown",
+          "options": [
+            {
+              "value": "bug",
+              "label": "Bug"
+            },
+            {
+              "value": "melhoria",
+              "label": "Melhoria"
+            },
+            {
+              "value": "nova_funcionalidade",
+              "label": "Nova funcionalidade"
+            },
+            {
+              "value": "solicitacao_automacao",
+              "label": "Automação"
+            },
+            {
+              "value": "divida_tecnica",
+              "label": "Dívida técnica"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "refId": "status",
+          "name": "status",
+          "label": "Status",
+          "type": "EnlDropdown",
+          "options": [
+            {
+              "value": "backlog",
+              "label": "A refinar"
+            },
+            {
+              "value": "pronto",
+              "label": "Na fila"
+            },
+            {
+              "value": "em_progresso",
+              "label": "Em progresso"
+            },
+            {
+              "value": "liberada_teste",
+              "label": "Em homologação"
+            },
+            {
+              "value": "em_revisao",
+              "label": "Em revisão"
+            },
+            {
+              "value": "validada_teste",
+              "label": "Aprovada para deploy"
+            },
+            {
+              "value": "bloqueado",
+              "label": "Bloqueado"
+            },
+            {
+              "value": "cancelado",
+              "label": "Cancelado"
+            },
+            {
+              "value": "concluido",
+              "label": "Em produção"
+            },
+            {
+              "value": "nao_reproduzivel",
+              "label": "Não reproduzível"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "refId": "alcance",
+          "name": "alcance",
+          "label": "Alcance da entrega",
+          "type": "EnlDropdown",
+          "options": [
+            {
+              "value": "todos_clientes",
+              "label": "Todos os clientes"
+            },
+            {
+              "value": "clientes_especificos",
+              "label": "Alguns clientes específicos"
+            },
+            {
+              "value": "cliente_especifico",
+              "label": "Um cliente específico"
+            },
+            {
+              "value": "interno",
+              "label": "Interno — não afeta clientes"
+            },
+            {
+              "value": "nao_identificado",
+              "label": "A definir — decidimos na entrega"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "refId": "origem",
+          "name": "origem",
+          "label": "Origem",
+          "type": "EnlDropdown",
+          "options": [
+            {
+              "value": "cliente",
+              "label": "Cliente"
+            },
+            {
+              "value": "interna",
+              "label": "Interna"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "refId": "nivel_lancamento",
+          "name": "nivel_lancamento",
+          "label": "Nível de lançamento",
+          "type": "EnlDropdown",
+          "options": [
+            {
+              "value": "tier_1",
+              "label": "Tier 1"
+            },
+            {
+              "value": "tier_2",
+              "label": "Tier 2"
+            },
+            {
+              "value": "tier_3",
+              "label": "Tier 3"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "refId": "subiu_na_versao",
+          "name": "subiu_na_versao",
+          "label": "Subiu na versão",
+          "type": "EnRel"
+        },
+        {
+          "id": 66,
+          "refId": "lancamento_mes",
+          "name": "lancamento_mes",
+          "label": "Lançamento do mês",
+          "type": "EnRel"
+        },
+        {
+          "id": 67,
+          "refId": "release_rel",
+          "name": "release_rel",
+          "label": "Release relacionada",
+          "type": "EnRel"
         }
       ],
       "items": [
         {
-          "id": 11,
-          "reference": "DEM00000000000000000000000000011",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
+          "id": 10,
+          "reference": "DEM00000000000000000000000000010",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-10T15:00:00.000Z",
           "data": {
-            "titulo": "[ALFA] Exportação de relatório em PDF corta a última coluna",
-            "tipo": "bug",
-            "status": "validada_teste",
+            "titulo": "[ALFA] Exportar dashboard em PDF",
+            "tipo": "nova_funcionalidade",
+            "status": "concluido",
             "prioridade": "alta",
-            "release_rel": {
-              "id": 3,
-              "display": "Minor 3.1.0 (REL00000000000000000000000000003)",
-              "reference": "REL00000000000000000000000000003"
-            },
-            "alcance": "todos",
+            "alcance": "todos_clientes",
             "origem": "cliente",
             "clientes_solicitantes_n": 1,
+            "nivel_lancamento": "tier_1",
+            "subiu_na_versao": {
+              "id": 2,
+              "display": "Versão 3.5.0",
+              "reference": "REL00000000000000000000000000002"
+            },
+            "lancamento_mes": {
+              "id": 40,
+              "display": "Novidades de dezembro de 2026",
+              "reference": "LAN00000000000000000000000000040"
+            },
+            "responsavel_produto_rel": {
+              "id": 7,
+              "display": "Pessoa de Produto",
+              "reference": "PES00000000000000000000000000007"
+            },
             "chamados_origem": [
               {
                 "id": 31,
-                "display": "PDF corta a última coluna (CHA00000000000000000000000000031)",
+                "display": "PDF",
                 "reference": "CHA00000000000000000000000000031"
               }
             ],
-            "responsavel_produto_rel": {
-              "id": 7,
-              "display": "Pessoa de Produto (PES00000000000000000000000000007)",
-              "reference": "PES00000000000000000000000000007"
+            "descricao": "Texto interno com detalhe técnico"
+          }
+        },
+        {
+          "id": 11,
+          "reference": "DEM00000000000000000000000000011",
+          "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-12T21:00:00.000Z",
+          "data": {
+            "titulo": "Exportação em PDF corta a última coluna",
+            "tipo": "bug",
+            "status": "concluido",
+            "prioridade": "media",
+            "subiu_na_versao": {
+              "id": 3,
+              "display": "Versão 3.5.1",
+              "reference": "REL00000000000000000000000000003"
             },
-            "descricao": "<p>Texto interno com nome de cliente: não vai para o painel</p>",
-            "produto": "en-space"
+            "nivel_lancamento": "tier_3",
+            "produto": "en-ms-plugin"
           }
         },
         {
           "id": 12,
           "reference": "DEM00000000000000000000000000012",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "titulo": "Filtro por data ignora o fuso do workspace",
-            "tipo": "bug",
+            "titulo": "Filtro por período no quadro",
+            "tipo": "melhoria",
             "status": "em_progresso",
-            "prioridade": "urgente",
-            "release_rel": {
-              "id": 2,
-              "display": "Hotfix 3.0.4 (REL00000000000000000000000000002)",
-              "reference": "REL00000000000000000000000000002"
-            },
-            "risco_release": "sim",
-            "alcance": "a_definir",
-            "origem": "interna",
-            "produto": "en-space"
+            "nivel_lancamento": "tier_2"
           }
         },
         {
           "id": 13,
           "reference": "DEM00000000000000000000000000013",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "titulo": "Erro ao salvar formulário com anexo grande",
-            "tipo": "bug",
-            "status": "liberada_teste",
-            "prioridade": "critica",
+            "titulo": "Demanda do ciclo antigo",
+            "tipo": "melhoria",
+            "status": "em_progresso",
             "release_rel": {
-              "id": 2,
-              "display": "Hotfix 3.0.4 (REL00000000000000000000000000002)",
-              "reference": "REL00000000000000000000000000002"
+              "id": 1,
+              "display": "Minor 3.1.0",
+              "reference": "REL00000000000000000000000000001"
             },
-            "dev_situacao": "em_andamento",
-            "produto": "en-space"
+            "subiu_na_versao": {
+              "id": 1,
+              "display": "Minor 3.1.0",
+              "reference": "REL00000000000000000000000000001"
+            }
           }
         },
         {
           "id": 14,
           "reference": "DEM00000000000000000000000000014",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "titulo": "Botão duplicado na tela de tarefas",
+            "titulo": "Demanda cancelada",
             "tipo": "bug",
             "status": "cancelado",
-            "release_rel": {
+            "subiu_na_versao": {
               "id": 2,
-              "display": "Hotfix 3.0.4 (REL00000000000000000000000000002)",
+              "display": "Versão 3.5.0",
               "reference": "REL00000000000000000000000000002"
-            },
-            "produto": "en-space"
+            }
           }
         },
         {
           "id": 15,
           "reference": "DEM00000000000000000000000000015",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-04T12:00:00.000Z",
           "data": {
-            "titulo": "Ajuste no texto do e-mail de convite",
-            "tipo": "melhoria",
-            "status": "aguardando_cliente",
-            "release_rel": {
-              "id": 2,
-              "display": "Hotfix 3.0.4 (REL00000000000000000000000000002)",
-              "reference": "REL00000000000000000000000000002"
-            },
-            "produto": "en-space"
+            "titulo": "Ajuste revertido no login",
+            "tipo": "bug",
+            "status": "liberada_teste",
+            "subiu_na_versao": {
+              "id": 4,
+              "display": "Versão 3.4.2",
+              "reference": "REL00000000000000000000000000004"
+            }
           }
         },
         {
           "id": 16,
           "reference": "DEM00000000000000000000000000016",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "titulo": "Atalho de teclado para salvar",
-            "tipo": "melhoria",
+            "titulo": "TESTE, IGNORAR",
+            "tipo": "bug",
             "status": "backlog",
-            "release_rel": {
-              "id": 1,
-              "display": "Patch 3.0.3 (REL00000000000000000000000000001)",
-              "reference": "REL00000000000000000000000000001"
-            },
-            "produto": "en-space"
-          }
-        },
-        {
-          "id": 17,
-          "reference": "DEM00000000000000000000000000017",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
-          "status": "active",
-          "data": {
-            "titulo": "TESTE, IGNORAR",
-            "tipo": "bug",
-            "status": "backlog"
-          }
-        },
-        {
-          "id": 18,
-          "reference": "DEM00000000000000000000000000018",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
-          "status": "active",
-          "data": {
-            "titulo": "TESTE, IGNORAR",
-            "tipo": "bug",
-            "status": "backlog"
+            "email_solicitante": "Alguém por e-mail"
           }
         }
       ]
@@ -677,33 +839,40 @@
         {
           "id": 31,
           "reference": "CHA00000000000000000000000000031",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
             "titulo": "PDF corta a última coluna",
             "cliente": {
-              "id": 41,
-              "display": "CLIENTE ALFA LTDA (CLI00000000000000000000000000041)",
-              "reference": "CLI00000000000000000000000000041"
+              "id": 1,
+              "display": "CLIENTE ALFA LTDA (CLI0000000000000000000000000000A1)",
+              "reference": "CLI0000000000000000000000000000A1"
             },
-            "relato": "Texto do cliente: não vai para o painel"
+            "relato": "Texto do cliente",
+            "demandas_geradas": [
+              {
+                "id": 10,
+                "display": "Exportar",
+                "reference": "DEM00000000000000000000000000010"
+              }
+            ]
           }
         },
         {
           "id": 32,
           "reference": "CHA00000000000000000000000000032",
-          "created_at": "2026-09-01T12:00:00.000Z",
-          "updated_at": "2026-10-02T19:12:00.000Z",
           "status": "active",
+          "created_at": "2026-12-01T12:00:00.000Z",
+          "updated_at": "2026-12-05T13:00:00.000Z",
           "data": {
-            "titulo": "Filtro por data errado",
-            "cliente_informado": "Alguém por e-mail",
+            "titulo": "Chamado sem cliente relacionado",
+            "cliente_informado": "Cliente informado à mão",
             "demandas_geradas": [
               {
-                "id": 12,
-                "display": "Filtro por data (DEM00000000000000000000000000012)",
-                "reference": "DEM00000000000000000000000000012"
+                "id": 11,
+                "display": "Corte",
+                "reference": "DEM00000000000000000000000000011"
               }
             ]
           }

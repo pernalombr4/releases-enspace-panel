@@ -41,6 +41,17 @@ export type ReleaseHealth = (typeof RELEASE_HEALTH)[number]
 export const RELEASE_TYPES = ['major', 'minor', 'patch'] as const
 export type ReleaseType = (typeof RELEASE_TYPES)[number]
 
+/**
+ * Situação do texto de novidades do lançamento do mês: Produtos prepara, o
+ * fluxo do Enspace manda às áreas, e o mês é lançado.
+ */
+export const LAUNCH_STATUSES = ['preparing', 'sent', 'launched'] as const
+export type LaunchStatus = (typeof LAUNCH_STATUSES)[number]
+
+/** Nível de lançamento da demanda: Tier 1 muda o trabalho do cliente; Tier 3 só entra no changelog. */
+export const LAUNCH_TIERS = [1, 2, 3] as const
+export type LaunchTier = (typeof LAUNCH_TIERS)[number]
+
 const ALIASES = {
   status: {
     planned: ['planejado', 'cotado', 'a fazer', 'to do', 'todo', 'backlog', 'nao iniciado'],
@@ -86,6 +97,11 @@ const ALIASES = {
     'en-space': ['enspace', 'plataforma'],
     'word-plugin': ['word', 'plugin word', 'plugin para word', 'plugin do word', 'plugin do enspace para word', 'en ms plugin'],
     'beni-app': ['beni', 'app do beni', 'aplicativo do beni', 'beni aplicativo']
+  },
+  launchStatus: {
+    preparing: ['preparando', 'preparando o texto'],
+    sent: ['texto enviado', 'texto enviado as areas', 'enviado', 'enviado as areas'],
+    launched: ['lancado', 'lancada']
   },
   releaseType: {
     major: ['maior', 'principal'],

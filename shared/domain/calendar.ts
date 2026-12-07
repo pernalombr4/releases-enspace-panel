@@ -24,7 +24,7 @@ export function releaseDate(release: Release): string | undefined {
  * as que ainda não saíram sempre têm página, mesmo antes de os itens serem publicados.
  */
 export function hasDetails(release: Release): boolean {
-  return showsOverview(release) || Boolean(release.summary) || release.milestones.length > 0 || Boolean(release.links?.length)
+  return showsOverview(release) || Boolean(release.summary) || Boolean(release.areasText) || release.milestones.length > 0 || Boolean(release.links?.length)
 }
 
 /**
@@ -35,8 +35,8 @@ export function showsOverview(release: Release): boolean {
   return release.stage !== 'released' || release.items.length > 0
 }
 
-/** `moved` marca a data original de uma release adiada. */
-export type CalendarStatus = 'released' | 'postponed' | 'planned' | 'moved'
+/** `moved` marca a data original de uma release adiada; `reverted`, a versão que subiu e foi desfeita. */
+export type CalendarStatus = 'released' | 'reverted' | 'postponed' | 'planned' | 'moved'
 
 export interface CalendarEntry {
   date: string
@@ -46,6 +46,7 @@ export interface CalendarEntry {
 }
 
 export function calendarStatus(release: Release): CalendarStatus {
+  if (release.reverted) return 'reverted'
   if (release.stage === 'released' || release.releasedAt) return 'released'
   if (isPostponed(release)) return 'postponed'
   return 'planned'
@@ -76,4 +77,27 @@ export function originalDateEntries(releases: Release[]): CalendarEntry[] {
 /** Releases sem data (ainda sem previsão), para não sumirem do histórico. */
 export function undatedReleases(releases: Release[]): Release[] {
   return releases.filter(release => !releaseDate(release))
+}
+
+/** "2026-12" → "dezembro de 2026". */
+export function monthLabel(month: string): string {
+  const [year, m] = month.split('-').map(Number)
+  const name = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year!, m! - 1, 1)))
+  return `${name} de ${year}`
+}
+
+/** Mês de hoje (AAAA-MM), no horário de Brasília. */
+export function currentMonth(now: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(now).slice(0, 7)
+}
+
+/**
+ * Versões do lançamento do mês: as ligadas a ele no Enspace e, sem ligação, as
+ * minor e major que saíram naquele mês. Patch não entra (só traz correção).
+ */
+export function launchReleases(month: string, releases: Release[]): Release[] {
+  return releases
+    .filter(r => r.product === 'en-space' && !r.reverted)
+    .filter(r => r.launch ? r.launch === month : releaseType(r) !== 'patch' && Boolean(r.releasedAt?.startsWith(month)))
+    .sort((a, b) => (releaseDate(a) ?? '').localeCompare(releaseDate(b) ?? ''))
 }

@@ -5,6 +5,7 @@ import {
   ITEM_KINDS,
   ITEM_ORIGINS,
   ITEM_STATUSES,
+  LAUNCH_STATUSES,
   LEVELS,
   RELEASE_HEALTH,
   RELEASE_STAGES,
@@ -28,6 +29,14 @@ const enumOf = <T extends readonly [string, ...string[]]>(
   vocab: Parameters<typeof canonical>[0],
   values: T
 ) => z.preprocess(v => canonical(vocab, v), z.enum(values))
+
+/** Mês no formato AAAA-MM, a chave do lançamento do mês. */
+const monthKey = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'use o formato AAAA-MM')
+
+/** Nível de lançamento: 1, 2 ou 3 (Tier 1, Tier 2, Tier 3). */
+const launchTier = z.number().int().min(1).max(3)
 
 const optionalText = z
   .string()
@@ -88,6 +97,8 @@ export const ReleaseItemSchema = z.object({
   origin: enumOf('origin', ITEM_ORIGINS).optional(),
   /** Quantos clientes pediram, sem nomes. */
   clientCount: z.number().int().min(0).optional(),
+  /** Nível de lançamento: 1 muda o jeito de trabalhar do cliente, 2 vale anunciar, 3 só entra no changelog. */
+  tier: launchTier.optional(),
   /** Pode não entrar nesta release; o motivo vai em `note`. */
   atRisk: z.boolean().optional(),
   /** Chamados atendidos pelo item, para CS e Suporte saberem o que foi resolvido e para quem. */
@@ -162,6 +173,16 @@ export const ReleaseSchema = z.object({
   healthNote: optionalText,
   targetDate: isoDate.optional(),
   releasedAt: isoDate.optional(),
+  /**
+   * Texto para as áreas: o que subiu, em linguagem do cliente, revisado por
+   * Produtos na versão do Enspace. Texto simples, com parágrafos separados por
+   * linha em branco e itens de lista começando por "• ".
+   */
+  areasText: optionalText,
+  /** A versão subiu e foi revertida: não está mais em produção. */
+  reverted: z.boolean().optional(),
+  /** Mês do lançamento (AAAA-MM) a que a versão pertence, nas versões minor e major. */
+  launch: monthKey.optional(),
   /** Estado no registro das releases; vem do repositório de dados, nunca editado à mão. */
   registry: RegistrySchema.optional(),
   /** Adiada ou não. Sem este bloco, o painel não afirma nada sobre adiamento. */
@@ -178,12 +199,44 @@ export const ReleaseSchema = z.object({
   )
 }))
 
+/** Demanda em destaque no lançamento do mês. Só o que as áreas podem ver: código, título, classificação e nível. */
+const LaunchHighlightSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  kind: enumOf('kind', ITEM_KINDS).optional(),
+  tier: launchTier.optional()
+})
+
+/**
+ * Lançamento do mês (categoria "Lançamentos do mês" do Enspace): o texto de
+ * novidades das versões minor e major do mês, que Produtos escreve e o fluxo
+ * do Enspace manda ao marketing e a projetos.
+ */
+export const LaunchSchema = z.object({
+  /** Mês (AAAA-MM). */
+  month: monthKey,
+  title: optionalText,
+  /** Prazo do texto de novidades: a última terça-feira do mês. */
+  textDeadline: isoDate.optional(),
+  /** Data fixa do lançamento (D0), quando a liderança decidir. */
+  launchDate: isoDate.optional(),
+  /** Situação do texto: preparando, enviado às áreas ou lançado. */
+  textStatus: enumOf('launchStatus', LAUNCH_STATUSES).default('preparing'),
+  /** Quando o texto foi enviado às áreas. */
+  sentAt: timestamp.optional(),
+  /** Texto de novidades, só depois de enviado às áreas (mesmo formato de `areasText`). */
+  text: optionalText,
+  highlights: z.array(LaunchHighlightSchema).default([])
+})
+
 export const ReleasesFileSchema = z.object({
   /** Marca o conteúdo como ilustrativo; o painel mostra um aviso. */
   sample: z.boolean().default(false),
   /** Quando o time de Produto atualizou o arquivo pela última vez. */
   updatedAt: timestamp.optional(),
-  releases: z.array(ReleaseSchema)
+  releases: z.array(ReleaseSchema),
+  /** Lançamentos do mês, do mais antigo para o mais novo. Vêm só do Enspace. */
+  launches: z.array(LaunchSchema).default([])
 }).transform(file => ({ ...file, releases: linkSubProducts(file.releases) }))
 
 export type Link = z.infer<typeof LinkSchema>
@@ -194,6 +247,8 @@ export type RegistryState = z.infer<typeof RegistrySchema>
 export type ReleaseItem = z.infer<typeof ReleaseItemSchema>
 export type Release = z.infer<typeof ReleaseSchema>
 export type ReleasesFile = z.infer<typeof ReleasesFileSchema>
+export type Launch = z.infer<typeof LaunchSchema>
+export type LaunchHighlight = z.infer<typeof LaunchHighlightSchema>
 
 /** Formata erros do zod em linhas legíveis para quem editou o JSON. */
 export function describeIssues(error: z.ZodError): string {
@@ -250,6 +305,8 @@ export function checkReleasesFile(json: unknown): FileCheck {
     }
     linked.set(pair, name)
   }
+  const months = repeated(parsed.data.launches.map(l => l.month))
+  if (months.length) return { success: false, error: `lançamentos do mês repetidos: ${months.join(', ')}` }
   return { success: true, data: parsed.data }
 }
 

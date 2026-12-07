@@ -1,6 +1,6 @@
 {
   "sample": true,
-  "updatedAt": "2026-10-02T18:40:00-03:00",
+  "updatedAt": "2026-12-07T10:00:00-03:00",
   "releases": [
     {
       "version": "1.0",
@@ -18,7 +18,12 @@
     {
       "version": "1.0.3",
       "releasedAt": "2026-09-24",
-      "registry": { "state": "published", "deployedAt": "2026-09-24", "publishedAt": "2026-09-26", "cardCount": 6 }
+      "registry": {
+        "state": "published",
+        "deployedAt": "2026-09-24",
+        "publishedAt": "2026-09-26",
+        "cardCount": 6
+      }
     },
     {
       "version": "1.1",
@@ -294,6 +299,58 @@
       "product": "beni-app",
       "version": "0.1.0",
       "originVersion": "1.1"
+    },
+    {
+      "version": "1.3",
+      "name": "Versão de dezembro (exemplo)",
+      "type": "minor",
+      "stage": "released",
+      "releasedAt": "2026-12-03",
+      "launch": "2026-12",
+      "areasText": "Relatórios mais rápidos e um painel novo para acompanhar prazos.\n\n• Exemplo: filtros salvos na tela de relatórios.\n• Exemplo: aviso de prazo vencendo no painel inicial."
+    },
+    {
+      "version": "1.3.1",
+      "name": "Correções da 1.3 (exemplo)",
+      "type": "patch",
+      "stage": "released",
+      "releasedAt": "2026-12-05",
+      "reverted": true
+    }
+  ],
+  "launches": [
+    {
+      "month": "2026-11",
+      "title": "Lançamento de novembro (exemplo)",
+      "textDeadline": "2026-11-24",
+      "launchDate": "2026-11-26",
+      "textStatus": "launched",
+      "sentAt": "2026-11-24T17:00:00-03:00",
+      "text": "Texto fictício de novidades de novembro, já enviado às áreas.",
+      "highlights": []
+    },
+    {
+      "month": "2026-12",
+      "title": "Lançamento de dezembro (exemplo)",
+      "textDeadline": "2026-12-29",
+      "textStatus": "sent",
+      "sentAt": "2026-12-04T10:00:00-03:00",
+      "text": "Exemplo de texto de novidades do mês.\n\n• Filtros salvos nos relatórios.\n• Aviso de prazo vencendo.",
+      "highlights": [
+        {
+          "id": "DEMO-101",
+          "title": "Exemplo: nova tela de relatórios",
+          "kind": "innovation",
+          "tier": 1
+        }
+      ]
+    },
+    {
+      "month": "2027-01",
+      "title": "Lançamento de janeiro (exemplo)",
+      "textDeadline": "2027-01-26",
+      "textStatus": "preparing",
+      "highlights": []
     }
   ]
 }

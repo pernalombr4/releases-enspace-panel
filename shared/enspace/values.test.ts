@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { reviveLikeSdk } from './testing'
-import { bool, count, day, normalizeLabel, relationLabel, relations, text, timestamp } from './values'
+import { bool, count, day, htmlText, normalizeLabel, relationLabel, relations, text, timestamp, withoutGithubLinks } from './values'
 
 describe('day', () => {
   it('aceita string sem hora, com hora, com fuso e no formato brasileiro', () => {
@@ -84,5 +84,25 @@ describe('normalizeLabel', () => {
   it('mantém diferentes os rótulos que são diferentes', () => {
     expect(normalizeLabel('Concluído')).not.toBe(normalizeLabel('Concluída'))
     expect(normalizeLabel('Não subiu — decidir destino')).not.toBe(normalizeLabel('Não subiu — foi adiado'))
+  })
+})
+
+describe('htmlText', () => {
+  it('vira texto simples: parágrafos, listas e links só com o texto', () => {
+    expect(htmlText('<h3>Novidades</h3><p>Exportar&nbsp;em <b>PDF</b> &amp; Excel.<br>Sem limite.</p><ul><li><p>Item 1</p></li><li>Item 2</li></ul><p><a href="https://exemplo.com">Saiba mais</a></p>'))
+      .toBe('Novidades\n\nExportar em PDF & Excel.\nSem limite.\n\n• Item 1\n• Item 2\n\nSaiba mais')
+  })
+
+  it('vazio ou fora de texto: undefined; script e estilo saem', () => {
+    expect(htmlText('<p> </p><p></p>')).toBeUndefined()
+    expect(htmlText(undefined)).toBeUndefined()
+    expect(htmlText('<script>alert(1)</script><p>Ok</p><style>p{}</style>')).toBe('Ok')
+  })
+})
+
+describe('withoutGithubLinks', () => {
+  it('tira os endereços do GitHub e diz se havia', () => {
+    expect(withoutGithubLinks('Veja https://github.com/org/repo/releases/tag/v3.5.0 agora')).toEqual({ text: 'Veja agora', removed: true })
+    expect(withoutGithubLinks('Sem link')).toEqual({ text: 'Sem link', removed: false })
   })
 })
